@@ -26,10 +26,19 @@ export function AuthProvider({ children }) {
 
   const login = (body) => authenticate(api.login, body);
   const register = (body) => authenticate(api.register, body);
-  const logout = () => {
+  const logout = useCallback(() => {
     setToken(null);
     setUser(null);
-  };
+  }, []);
+
+  // api.js dispatches this when a protected request gets a 401 (expired/invalid
+  // token), so every caller — load, create, edit, status, delete — logs out the
+  // same way instead of handling 401s locally. logout is stable (useCallback),
+  // so this subscribes exactly once.
+  useEffect(() => {
+    window.addEventListener('auth:unauthorized', logout);
+    return () => window.removeEventListener('auth:unauthorized', logout);
+  }, [logout]);
 
   return <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>;
 }

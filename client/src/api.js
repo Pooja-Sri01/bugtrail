@@ -23,6 +23,12 @@ async function request(path, { method = 'GET', body } = {}) {
     const err = new Error(data?.error?.message || 'Something went wrong');
     err.status = res.status;
     err.details = data?.error?.details;
+    // A 401 from a protected endpoint means the session is gone (expired/invalid
+    // token): broadcast it so AuthContext can log out centrally, whatever called
+    // the API. Login/register 401s are just bad credentials — the form shows them.
+    if (res.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/register')) {
+      window.dispatchEvent(new Event('auth:unauthorized'));
+    }
     throw err;
   }
   return data;

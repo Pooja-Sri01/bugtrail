@@ -58,12 +58,13 @@ export default function Dashboard() {
       setStats(s);
       setError(null);
     } catch (err) {
-      if (err.status === 401) logout();
-      else setError(err);
+      // 401s never reach here as a banner: api.js broadcasts 'auth:unauthorized'
+      // and AuthContext logs out centrally. Only real errors are shown.
+      setError(err);
     } finally {
       setLoading(false);
     }
-  }, [filters.status, filters.priority, debouncedQ, page, logout]);
+  }, [filters.status, filters.priority, debouncedQ, page]);
 
   useEffect(() => {
     load();
